@@ -1,0 +1,31 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { buildFallbackBlueprint, type IStoryBlueprint } from '@storyforge/shared';
+import { GeminiService } from '../ai/gemini.service.js';
+import { StoryBlueprintSchema } from '../common/zod-schemas.js';
+
+@Injectable()
+export class StoryBuilderService {
+  constructor(@Inject(GeminiService) private readonly gemini: GeminiService) {}
+
+  async buildBlueprint(premisePrompt: string, apiKey?: string): Promise<IStoryBlueprint> {
+    const systemInstruction = `Você é o Story Builder do Storyforge.
+Converta a descrição livre do autor em um StoryBlueprint JSON estruturado em português (pt-BR).
+Regras:
+- Extraia gênero, tom, gancho inicial, crise global e trama política.
+- Gere pelo menos 3 regras do universo, 2 personagens com motivação própria, 2 locais (podendo estar em regiões/estados distintos), 3 atos (I, II, III) e 1 evento global com inevitability ('inevitable' | 'preventable' | 'optional').
+- Retorne APENAS JSON válido seguindo exatamente o formato esperado.`;
+
+    const aiBlueprint = await this.gemini.generateStructuredJson(
+      systemInstruction,
+      `Premissa do autor:\n${premisePrompt}`,
+      StoryBlueprintSchema,
+      { apiKey },
+    );
+
+    if (aiBlueprint) {
+      return aiBlueprint;
+    }
+
+    return buildFallbackBlueprint(premisePrompt);
+  }
+}

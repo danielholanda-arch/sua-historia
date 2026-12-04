@@ -1,0 +1,23 @@
+{
+  "name": "storyforge",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Storyforge — plataforma de histórias interativas com IA e mundo persistente.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @storyforge/web",
+    "dev:api": "npm run dev -w @storyforge/api",
+    "dev:all": "sh -c 'trap \"kill 0\" INT TERM EXIT; npm run dev:api & npm run dev & wait'",
+    "build": "npm run build -w @storyforge/web && npm run build -w @storyforge/api",
+    "preview": "npm run preview -w @storyforge/web",
+    "test": "npm run test -w @storyforge/web && npm run test -w @storyforge/api",
+    "lint": "npm run lint -w @storyforge/web && npm run lint -w @storyforge/api",
+    "typecheck": "npm run typecheck -w @storyforge/web && npm run typecheck -w @storyforge/api"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
